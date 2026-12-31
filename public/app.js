@@ -36,30 +36,36 @@ function interval(days) {
   return 'Every ' + days + ' days';
 }
 
+function daysOverdue(date) {
+  return (Date.parse(dashboard.today) - Date.parse(date)) / 86400000;
+}
+
 function dueLabel(date) {
-  if (date === dashboard.today) return 'Due today';
-  const delta = Math.round((Date.parse(dashboard.today) - Date.parse(date)) / 86400000);
+  const delta = daysOverdue(date);
+  if (delta === 0) return 'Due today';
   if (delta > 0) return delta + (delta === 1 ? ' day overdue' : ' days overdue');
   return 'Due ' + formatDate(date, { day: 'numeric', month: 'short' });
 }
 
-function row(item, completed = false) {
+function row(item, { completed = false, canComplete = false } = {}) {
   const category = escapeHtml(item.category);
   const title = escapeHtml(completed ? item.task_title : item.title);
   const detail = completed ? category : category + ' · ' + interval(item.interval_days);
   const date = completed ? formatDate(item.completed_at, { day: 'numeric', month: 'short', year: 'numeric' }) : dueLabel(item.due_on);
-  return `<div class="row">
+  return `<div class="row${canComplete ? ' row-actionable' : ''}">
     <div class="row-main">
       <span class="row-icon ${category.toLowerCase()}">${icon(categoryIcons[item.category] ?? 'stack')}</span>
-      <span class="row-text"><strong>${title}</strong><small>${detail}</small></span>
+      <span class="row-text"><strong>${title}</strong><small>${detail}</small>${canComplete ? `<small>${date}</small>` : ''}</span>
     </div>
-    <div class="row-end"><small>${date}</small>${completed ? '' :
+    <div class="row-end">${canComplete ?
+      `<button class="button row-complete" data-complete="${item.id}" aria-label="Mark complete: ${title}">${icon('check')}Mark complete</button>` :
+      `<small>${date}</small>`}${completed ? '' :
       `<button class="icon-button" data-edit="${item.id}" aria-label="Edit ${title}">${icon('edit')}</button>`}</div>
   </div>`;
 }
 
-function list(items, empty, completed = false) {
-  return items.length ? '<div class="rows">' + items.map(item => row(item, completed)).join('') + '</div>'
+function list(items, empty, options) {
+  return items.length ? '<div class="rows">' + items.map(item => row(item, options)).join('') + '</div>'
     : '<p class="blank">' + empty + '</p>';
 }
 
@@ -85,9 +91,12 @@ function render() {
   if (view === 'tasks') {
     content.innerHTML = list(dashboard.tasks, 'Add a task to start building your routine.');
   } else if (view === 'history') {
-    content.innerHTML = list(dashboard.completions, 'Your completed tasks will appear here.', true);
+    content.innerHTML = list(dashboard.completions, 'Your completed tasks will appear here.', { completed: true });
   } else {
-    const first = due[0];
+    // The API's due date, creation time and ID order breaks ties in this stable sort.
+    const ranked = due.map(task => ({ task, urgency: daysOverdue(task.due_on) / task.interval_days }))
+      .sort((a, b) => b.urgency - a.urgency);
+    const first = ranked[0]?.task;
     const orbit = document.querySelector('#orbit').innerHTML;
     const hero = first ? `
       <span class="tag">${icon(categoryIcons[first.category])}${escapeHtml(first.category)}</span>
@@ -100,19 +109,19 @@ function render() {
       <span class="tag">${icon('check')}All clear</span>
       <h3>You’re caught up.</h3>
       <p>Your next task is due ${formatDate(future[0].due_on, { day: 'numeric', month: 'long' })}.</p>` : `
-      <span class="tag">${icon('stack')}Review stack</span>
+      <span class="tag">${icon('stack')}Daily review</span>
       <h3>Start with one task.</h3>
       <p>Give it a repeat interval and it’ll find its way back here.</p>
       <div class="hero-actions"><button class="button light" data-new>${icon('plus')}Add your first task</button></div>`;
-    const queue = due.slice(1);
+    const otherDue = ranked.slice(1).map(({ task }) => task);
     content.innerHTML = `
-      <section aria-labelledby="next"><div class="section-title"><h2 id="next">Up next</h2>
+      <section aria-labelledby="next"><div class="section-title"><h2 id="next">Suggested next</h2>
         <span class="count">${due.length} due</span></div>
         <div class="hero">${orbit}${hero}</div>
       </section>
-      ${due.length ? `<section class="row-group" aria-labelledby="queue"><div class="section-title">
-        <h2 id="queue">In the stack</h2><span class="count">${queue.length} after this</span></div>
-        ${list(queue, 'This is the last task in your stack.')}</section>` : ''}
+      ${otherDue.length ? `<section class="row-group" aria-labelledby="due-tasks"><div class="section-title">
+        <h2 id="due-tasks">Due tasks</h2></div>
+        ${list(otherDue, '', { canComplete: true })}</section>` : ''}
       <section class="row-group" aria-labelledby="upcoming"><div class="section-title">
         <h2 id="upcoming">Coming up</h2>
         <a class="text-button" href="#tasks">All tasks ${icon('arrow')}</a></div>
@@ -165,6 +174,9 @@ function openTask(task) {
 
 async function mutate(action, message, button) {
   if (pending) return;
+  const row = button.closest('.row-actionable');
+  const nearby = row?.nextElementSibling ?? row?.previousElementSibling;
+  const nextTaskId = nearby?.querySelector('[data-complete]')?.dataset.complete;
   pending = true;
   button.disabled = true;
   saveButton.disabled = true;
@@ -177,7 +189,8 @@ async function mutate(action, message, button) {
     showNotice(message);
     await refresh();
     if (button.dataset.complete) {
-      const next = content.querySelector('[data-complete]') ?? document.querySelector('#new-task');
+      const next = content.querySelector(`[data-complete="${nextTaskId}"]`) ??
+        content.querySelector('[data-complete]') ?? document.querySelector('#new-task');
       next.focus();
     }
   } catch (error) {
@@ -227,7 +240,7 @@ form.addEventListener('submit', event => {
   const task = editing;
   if (task) data.version = task.version;
   mutate(() => request(task ? 'tasks/' + task.id : 'tasks', task ? 'PUT' : 'POST', data),
-    task ? 'Task updated.' : 'Task added to your stack.', saveButton);
+    task ? 'Task updated.' : 'Task added.', saveButton);
 });
 
 deleteButton.addEventListener('click', () => {

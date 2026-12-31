@@ -69,6 +69,9 @@ h1 { font: 500 clamp(42px, 6vw, 70px)/1.06 Georgia, serif; letter-spacing: -.065
 .row-icon.fitness { background: #e8edda; color: #47613c; }
 .row-icon.vietnamese { background: #eee4f6; color: #684380; }
 .row-end { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.row-complete { min-height: 37px; padding: 6px 10px; background: var(--lavender); color: var(--purple); }
+.row-complete:hover { background: #e4daee; }
+.row-complete svg { width: 16px; height: 16px; }
 .icon-button { border: 0; background: transparent; color: var(--muted); border-radius: 8px; display: inline-grid; place-items: center; width: 37px; height: 37px; }
 .icon-button:hover { background: var(--lavender); color: var(--purple); }
 .text-button { border: 0; background: none; color: var(--purple); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
@@ -105,4 +108,6 @@ dialog input, dialog select { width: 100%; min-height: 42px; padding: 8px 11px; 
 @media (max-width: 380px) {
   .page-header { display: grid; }
   .page-header .button { justify-self: start; }
+  .row-actionable { display: grid; gap: 8px; }
+  .row-actionable .row-end { justify-self: end; }
 }
