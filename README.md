@@ -49,7 +49,7 @@ tofu -chdir=infra show initial.tfplan
 
 Review the saved plan and apply it with `tofu -chdir=infra apply initial.tfplan`. State lives in R2 at `tofu-cadence-state/terraform.tfstate` with S3 lockfile locking. Keep local state, backend configuration, and plan files private. If any Cadence resources already exist, import them into the matching OpenTofu resources before applying a plan that would create duplicates.
 
-**Plan Cadence infrastructure** can also run manually on `main` after you confirm the bootstrap in its workflow inputs. It checks the active account token and R2 bucket, then runs a plan and publishes resource actions in the job summary. To apply, create and review a saved plan locally with the commands above.
+**Plan or apply Cadence infrastructure** runs manually on `main` after you confirm the bootstrap. Run it with the approval field blank, then review the resource actions in the job summary. To create the initial resources through GitHub, run it again with the reviewed plan actions SHA-256. The workflow compares the new saved plan’s actions to that value and applies only creates of the Cadence resources. Review other changes with a local saved plan.
 
 ## App deployment
 
