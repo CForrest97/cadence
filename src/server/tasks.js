@@ -50,11 +50,11 @@ export async function completeTask(db, id, version, now = new Date()) {
   const today = londonToday(now);
   const [recorded] = await db.batch([
     db.prepare(`INSERT INTO completions (id, task_id, task_title, category, completed_at)
-      SELECT ?, id, title, category, ? FROM tasks WHERE id = ? AND version = ? AND due_on <= ?`)
-      .bind(crypto.randomUUID(), now.toISOString(), id, version, today),
+      SELECT ?, id, title, category, ? FROM tasks WHERE id = ? AND version = ?`)
+      .bind(crypto.randomUUID(), now.toISOString(), id, version),
     db.prepare(`UPDATE tasks SET due_on = date(?, '+' || interval_days || ' days'), version = version + 1
-      WHERE id = ? AND version = ? AND due_on <= ?`)
-      .bind(today, id, version, today),
+      WHERE id = ? AND version = ?`)
+      .bind(today, id, version),
   ]);
   return recorded.meta.changes > 0;
 }

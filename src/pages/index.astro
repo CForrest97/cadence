@@ -24,7 +24,7 @@ const { today, dueCount, suggestedTask, otherDueTasks, upcoming } = await loadRe
       <h2 id="upcoming">Coming up</h2>
       <a class="text-button" href="/tasks">All tasks <Icon name="arrow" /></a>
     </div>
-    <TaskList tasks={upcoming.slice(0, 5)} today={today}
+    <TaskList tasks={upcoming.slice(0, 5)} today={today} canComplete
       emptyMessage="Scheduled tasks will appear here after you complete them." />
   </section>
 </Workspace>
