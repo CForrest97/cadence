@@ -14,23 +14,25 @@ npm run dev
 
 Open `http://127.0.0.1:3000`. Local development uses a local D1 database and loopback-only access without a Cloudflare login. `npm run build` bundles the Worker in dry-run mode.
 
-## Private Cloudflare deployment
+## Private Cloudflare infrastructure
 
-1. In Cloudflare Zero Trust, create a self-hosted Access application for the entire `cadence.craigforrest.co.uk` hostname. Add a single Allow policy including your exact email address. Use an identity provider you control or Cloudflare One-time PIN. Check that the application has no Bypass, Everyone or public allow policy.
-2. Create a D1 database called `cadence` in that account. Use the Cloudflare dashboard or run `npx wrangler d1 create cadence` with an authenticated Wrangler.
-3. Add these settings under **Settings → Secrets and variables → Actions** in the GitHub repository.
+OpenTofu manages Cadence's Worker, D1 database, owner-only Access application and policy, and the Custom Domain `cadence.craigforrest.co.uk`. Use the existing Cloudflare account, DNS zone and Zero Trust team. The team needs at least one working login method, such as Cloudflare One-time PIN.
 
-   | Setting | Type | Value |
-   | --- | --- | --- |
-   | `CLOUDFLARE_API_TOKEN` | Secret | Wrangler token with Workers Scripts Write, D1 Write and Zone Read |
-   | `CLOUDFLARE_ACCOUNT_ID` | Secret | The Cloudflare account ID |
-   | `ACCESS_EMAIL` | Secret | The exact email allowed by the Access policy |
-   | `CADENCE_D1_DATABASE_ID` | Variable | The ID of the production D1 database |
-   | `ACCESS_TEAM_DOMAIN` | Variable | The Zero Trust team's `<team>.cloudflareaccess.com` domain, without a scheme or slash |
-   | `ACCESS_AUD` | Variable | The Access application's 64-character Application Audience (AUD) tag |
+Use a separate Cloudflare API token for OpenTofu with **Workers Scripts Write**, **D1 Write**, **Access: Apps and Policies Write** at account scope and **Zone Read** for `craigforrest.co.uk`. Set it as `CLOUDFLARE_API_TOKEN` in the environment where you run OpenTofu. Supply `cloudflare_account_id`, `cloudflare_zone_id`, `access_team_domain`, and `owner_email` through a private tfvars file or `TF_VAR_*` environment variables.
 
-4. The **Deploy Cadence** workflow runs on pushes to `main` and can also be run manually from **Actions** on `main`. It builds the Worker, applies D1 migrations and deploys with the private Access settings as Worker secrets.
+```sh
+tofu -chdir=infra init
+tofu -chdir=infra plan
+tofu -chdir=infra apply
+tofu -chdir=infra output -json github_actions_variables
+```
 
-5. Visit the hostname while signed out and confirm that Access requires authentication for both the home page and `/api/dashboard`. Sign in as the allowed user and check that creating and completing a task works. Keep the Worker’s `workers_dev` and preview URLs disabled and leave `CADENCE_LOCAL_DEV` unset in production.
+Keep OpenTofu state private because it contains the owner's email and infrastructure configuration. Use the same state for subsequent changes. If you already created a Cadence resource, import it into the matching OpenTofu resource before applying.
 
-The Worker verifies the Access JWT and owner email before serving the app, assets or API. It denies requests when Access settings are missing. Task data and completions are stored in the bound D1 database. The production Wrangler file and local D1 data are Git-ignored.
+## App deployment
+
+Add the three keys from `github_actions_variables` as GitHub Actions repository **variables**. Keep `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` as repository **secrets**, and set the `ACCESS_EMAIL` secret to the same address as `owner_email`. The deployment token needs **Workers Scripts Write** and **D1 Write** for the Cadence account.
+
+**Deploy Cadence** runs on pushes to `main` and can also be run manually on that branch. It applies D1 migrations and ships the Worker code and Access secrets to the provisioned Worker.
+
+After deployment, check that the home page and `/api/dashboard` require sign-in when signed out. Sign in as the owner and check that creating and completing a task works. The Worker validates the Access token before serving app assets or data. It denies requests if the Access settings are missing, and the production Worker has both `workers.dev` and preview URLs disabled.

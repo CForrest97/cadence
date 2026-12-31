@@ -22,7 +22,6 @@ if (databaseId === config.d1_databases[0].database_id) {
 }
 
 config.d1_databases[0].database_id = databaseId;
-config.routes = [{ pattern: 'cadence.craigforrest.co.uk', custom_domain: true }];
 
 await writeFile('wrangler.production.jsonc', JSON.stringify(config, null, 2) + '\n', { mode: 0o600 });
 await writeFile(
