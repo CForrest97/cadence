@@ -1,0 +1,84 @@
+name: Plan Cadence infrastructure
+
+on:
+  workflow_dispatch:
+    inputs:
+      bootstrap_verified:
+        description: Confirm infra commit 9972f34 was applied and the Cadence token and bucket exist
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    if: github.ref == 'refs/heads/main' && inputs.bootstrap_verified
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: infra
+    env:
+      TF_IN_AUTOMATION: 'true'
+      TF_INPUT: 'false'
+
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: opentofu/setup-opentofu@9d84900f3238fab8cd84ce47d658d25dd008be2f # v1
+        with:
+          tofu_version: 1.12.2
+          tofu_wrapper: false
+      - name: Check formatting
+        run: tofu fmt -check -recursive
+      - name: Verify bootstrap and plan
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_EC2_METADATA_DISABLED: 'true'
+          TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TF_VAR_cloudflare_zone_id: ${{ vars.CLOUDFLARE_ZONE_ID }}
+          TF_VAR_access_team_domain: ${{ vars.ACCESS_TEAM_DOMAIN }}
+          TF_VAR_owner_email: ${{ secrets.ACCESS_EMAIL }}
+        run: |
+          set -euo pipefail
+          : "${CLOUDFLARE_API_TOKEN:?Set the production CLOUDFLARE_API_TOKEN secret}"
+          : "${AWS_ACCESS_KEY_ID:?Set the production AWS_ACCESS_KEY_ID secret}"
+          : "${AWS_SECRET_ACCESS_KEY:?Set the production AWS_SECRET_ACCESS_KEY secret}"
+          : "${TF_VAR_cloudflare_zone_id:?Set the CLOUDFLARE_ZONE_ID variable}"
+          : "${TF_VAR_access_team_domain:?Set the ACCESS_TEAM_DOMAIN variable}"
+          : "${TF_VAR_owner_email:?Set the ACCESS_EMAIL secret}"
+          if [[ ! "$TF_VAR_cloudflare_account_id" =~ ^[[:xdigit:]]{32}$ ]]; then
+            echo "Set CLOUDFLARE_ACCOUNT_ID to the 32-character Cloudflare account ID."
+            exit 1
+          fi
+
+          account_url="https://api.cloudflare.com/client/v4/accounts/$TF_VAR_cloudflare_account_id"
+          if ! curl --fail --silent --show-error --max-time 30 \
+              --header "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "$account_url/tokens/verify" |
+              jq -e --arg token_id "$AWS_ACCESS_KEY_ID" \
+                '.success and .result.status == "active" and .result.id == $token_id' >/dev/null; then
+            echo "Could not verify the active account token against AWS_ACCESS_KEY_ID."
+            exit 1
+          fi
+
+          endpoint="https://$TF_VAR_cloudflare_account_id.r2.cloudflarestorage.com"
+          aws s3api head-bucket --bucket tofu-cadence-state --endpoint-url "$endpoint" >/dev/null
+          trap 'rm -f -- backend.hcl initial.tfplan' EXIT
+          sed "s/<CLOUDFLARE_ACCOUNT_ID>/$TF_VAR_cloudflare_account_id/" backend.hcl.example > backend.hcl
+
+          tofu init -backend-config=backend.hcl -lockfile=readonly
+          tofu validate
+          tofu plan -out=initial.tfplan
+          {
+            echo '### Planned infrastructure changes'
+            tofu show -json initial.tfplan |
+              jq -r '.resource_changes[]? | select(.change.actions != ["no-op"]) | "- \(.address) — \(.change.actions | join(", "))"'
+          } >> "$GITHUB_STEP_SUMMARY"
