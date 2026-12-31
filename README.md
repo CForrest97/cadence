@@ -1,6 +1,6 @@
 # Cadence
 
-Cadence is a private review list for recurring tasks. New tasks are due immediately. Review ranks due tasks by days overdue divided by their repeat interval, highest first. Ties go to the earliest due date, then the oldest task. You can complete any due task directly from Review. Completing a task records it in History and schedules its return the specified number of calendar days later in Europe/London. Editing an interval can change how a task ranks immediately and applies to its schedule after the next completion. Deleting a task stops it recurring and preserves its past completions.
+Cadence is a private review list for recurring tasks. New tasks are due immediately. Review ranks due tasks by days overdue divided by their repeat interval, highest first. Ties go to the shortest repeat interval, then the earliest due date, then the oldest task. You can complete any due task directly from Review. Completing a task records it in History and schedules its return the specified number of calendar days later in Europe/London. Editing an interval can change how a task ranks immediately and applies to its schedule after the next completion. Deleting a task stops it recurring and preserves its past completions.
 
 ## Local development
 

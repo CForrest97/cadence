@@ -93,9 +93,9 @@ function render() {
   } else if (view === 'history') {
     content.innerHTML = list(dashboard.completions, 'Your completed tasks will appear here.', { completed: true });
   } else {
-    // The API's due date, creation time and ID order breaks ties in this stable sort.
+    // The stable sort preserves the API's due date, creation time and ID order for remaining ties.
     const ranked = due.map(task => ({ task, urgency: daysOverdue(task.due_on) / task.interval_days }))
-      .sort((a, b) => b.urgency - a.urgency);
+      .sort((a, b) => b.urgency - a.urgency || a.task.interval_days - b.task.interval_days);
     const first = ranked[0]?.task;
     const orbit = document.querySelector('#orbit').innerHTML;
     const hero = first ? `
