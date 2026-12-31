@@ -16,7 +16,6 @@ jobs:
   plan:
     if: github.ref == 'refs/heads/main' && inputs.bootstrap_verified
     runs-on: ubuntu-latest
-    environment: production
     timeout-minutes: 15
     defaults:
       run:
@@ -46,9 +45,9 @@ jobs:
           TF_VAR_owner_email: ${{ secrets.ACCESS_EMAIL }}
         run: |
           set -euo pipefail
-          : "${CLOUDFLARE_API_TOKEN:?Set the production CLOUDFLARE_API_TOKEN secret}"
-          : "${AWS_ACCESS_KEY_ID:?Set the production AWS_ACCESS_KEY_ID secret}"
-          : "${AWS_SECRET_ACCESS_KEY:?Set the production AWS_SECRET_ACCESS_KEY secret}"
+          : "${CLOUDFLARE_API_TOKEN:?Set the repository CLOUDFLARE_API_TOKEN secret}"
+          : "${AWS_ACCESS_KEY_ID:?Set the repository AWS_ACCESS_KEY_ID secret}"
+          : "${AWS_SECRET_ACCESS_KEY:?Set the repository AWS_SECRET_ACCESS_KEY secret}"
           : "${TF_VAR_owner_email:?Set the ACCESS_EMAIL secret}"
           if [[ ! "$TF_VAR_cloudflare_account_id" =~ ^[[:xdigit:]]{32}$ ]]; then
             echo "Set CLOUDFLARE_ACCOUNT_ID to the 32-character Cloudflare account ID."

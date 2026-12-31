@@ -9,9 +9,9 @@ async function configure() {
   const token = process.env.CLOUDFLARE_API_TOKEN?.trim();
   const email = process.env.ACCESS_EMAIL?.trim();
   const teamOverride = process.env.ACCESS_TEAM_DOMAIN?.trim();
-  if (!/^[a-f0-9]{32}$/i.test(account ?? '')) throw new Error('Set the production CLOUDFLARE_ACCOUNT_ID secret.');
-  if (!token) throw new Error('Set the production CLOUDFLARE_API_TOKEN secret.');
-  if (!/^[^\s@]+@[^\s@]+$/.test(email ?? '')) throw new Error('Set the production ACCESS_EMAIL secret.');
+  if (!/^[a-f0-9]{32}$/i.test(account ?? '')) throw new Error('Set the repository CLOUDFLARE_ACCOUNT_ID secret.');
+  if (!token) throw new Error('Set the repository CLOUDFLARE_API_TOKEN secret.');
+  if (!/^[^\s@]+@[^\s@]+$/.test(email ?? '')) throw new Error('Set the repository ACCESS_EMAIL secret.');
   if (teamOverride && !teamHostname.test(teamOverride)) {
     throw new Error('Set ACCESS_TEAM_DOMAIN to the Zero Trust hostname without a scheme or slash.');
   }
@@ -55,7 +55,7 @@ async function configure() {
   }
 
   const team = teamOverride || (await get('access/organizations', 'the Zero Trust team',
-    'Set the production ACCESS_TEAM_DOMAIN variable or give the token Access: Organizations, Identity Providers, and Groups Read.')).auth_domain;
+    'Set the repository ACCESS_TEAM_DOMAIN variable or give the token Access: Organizations, Identity Providers, and Groups Read.')).auth_domain;
   if (!teamHostname.test(team ?? '')) throw new Error('Cloudflare returned an invalid Zero Trust team hostname.');
 
   database.database_id = databaseId;

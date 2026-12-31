@@ -22,7 +22,7 @@ OpenTofu manages Cadence's Worker, D1 database, owner-only Access application an
 
 Confirm in the infra repository that commit `9972f34` was applied and that `tofu-cadence-token` and the `tofu-cadence-state` R2 bucket exist before initialising the Cadence backend. The account owner should roll the account token when setting it up. The token needs account-scoped Workers Scripts Write, D1 Write, and Access: Apps and Policies Edit, Zone Read for `craigforrest.co.uk`, and read/write access scoped to the state bucket. Bucket access must allow deleting lockfile objects.
 
-Set these in the Cadence GitHub **production** environment.
+Set these in the Cadence GitHub repository under **Settings → Secrets and variables → Actions**. Use repository secrets and variables.
 
 | Setting | Type | Value |
 | --- | --- | --- |
