@@ -46,6 +46,10 @@ export async function deleteTask(db, id, version) {
   return result.meta.changes > 0;
 }
 
+export async function deleteCompletion(db, id) {
+  await db.prepare('DELETE FROM completions WHERE id = ?').bind(id).run();
+}
+
 export async function completeTask(db, id, version, now = new Date()) {
   const today = londonToday(now);
   const [recorded] = await db.batch([

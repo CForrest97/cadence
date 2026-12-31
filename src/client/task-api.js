@@ -1,8 +1,8 @@
 async function sendTaskMutation(path, method, data) {
-  const response = await fetch('/api/tasks' + path, {
+  const response = await fetch('/api' + path, {
     method,
     redirect: 'manual',
-    headers: { 'Content-Type': 'application/json' },
+    headers: data === undefined ? undefined : { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
   if (response.status === 403 || response.type === 'opaqueredirect') {
@@ -22,17 +22,21 @@ class TaskRequestError extends Error {
 }
 
 export function createTask(fields) {
-  return sendTaskMutation('', 'POST', fields);
+  return sendTaskMutation('/tasks', 'POST', fields);
 }
 
 export function updateTask(id, fields) {
-  return sendTaskMutation(`/${id}`, 'PUT', fields);
+  return sendTaskMutation(`/tasks/${id}`, 'PUT', fields);
 }
 
 export function deleteTask(id, version) {
-  return sendTaskMutation(`/${id}`, 'DELETE', { version });
+  return sendTaskMutation(`/tasks/${id}`, 'DELETE', { version });
 }
 
 export function completeTask(id, version) {
-  return sendTaskMutation(`/${id}/complete`, 'POST', { version });
+  return sendTaskMutation(`/tasks/${id}/complete`, 'POST', { version });
+}
+
+export function deleteCompletion(id) {
+  return sendTaskMutation(`/completions/${id}`, 'DELETE');
 }

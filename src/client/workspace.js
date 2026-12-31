@@ -1,4 +1,4 @@
-import { completeTask } from './task-api.js';
+import { completeTask, deleteCompletion } from './task-api.js';
 import { bindTaskDialog } from './task-dialog.js';
 
 const legacyPaths = { '#review': '/', '#tasks': '/tasks', '#history': '/history' };
@@ -41,6 +41,16 @@ function bindWorkspace() {
       void runMutation(() => completeTask(id, Number(version)),
         'Task completed. It’s scheduled for its next interval.', button, nextId);
     }
+    if (button.dataset.deleteCompletion) {
+      if (!window.confirm('Delete this completion from History? The task’s schedule will stay the same.')) return;
+
+      const row = button.closest('.row');
+      const neighbor = row.nextElementSibling ?? row.previousElementSibling;
+      const nextId = neighbor?.querySelector('[data-delete-completion]')?.dataset.deleteCompletion;
+
+      void runMutation(() => deleteCompletion(button.dataset.deleteCompletion),
+        'Completion deleted.', button, nextId);
+    }
   });
 
   async function runMutation(action, message, button, nextId) {
@@ -65,7 +75,7 @@ function bindWorkspace() {
       await refreshPage();
       showNotice(noticeText);
       if (dialogWasOpen) focusEditedTask(openerTaskId);
-      else focusNextTask(nextId);
+      else focusNextAction(button.dataset.deleteCompletion ? 'data-delete-completion' : 'data-complete', nextId);
     } catch (error) {
       if (taskDialog.isOpen()) taskDialog.showError(error.message);
       else showNotice(error.message);
@@ -93,9 +103,9 @@ async function refreshPage() {
   regions.forEach((id, index) => document.getElementById(id).replaceWith(replacements[index]));
 }
 
-function focusNextTask(id) {
-  const next = id && document.querySelector(`[data-complete="${CSS.escape(id)}"]`);
-  (next || document.querySelector('[data-complete]') ||
+function focusNextAction(attribute, id) {
+  const next = id && document.querySelector(`[${attribute}="${CSS.escape(id)}"]`);
+  (next || document.querySelector(`[${attribute}]`) ||
     document.querySelector('#new-task')).focus();
 }
 

@@ -1,7 +1,8 @@
 import { categoryIcons } from '../task-categories.js';
-import { completeTask, createTask, deleteTask, loadDashboard, updateTask } from './tasks.js';
+import { completeTask, createTask, deleteCompletion, deleteTask, loadDashboard, updateTask } from './tasks.js';
 
 const taskPath = /^\/api\/tasks\/([0-9a-f-]{36})(\/complete)?$/;
+const completionPath = /^\/api\/completions\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
 function error(message, status) {
   return Response.json({ error: message }, { status });
@@ -43,6 +44,13 @@ export async function handleTaskApi(request, db, { pathname, origin }) {
 
   if (!['POST', 'PUT', 'DELETE'].includes(method)) return pageUnavailable();
   if (request.headers.get('Origin') !== origin) return error('Request denied.', 403);
+
+  const completion = method === 'DELETE' && pathname.match(completionPath);
+  if (completion) {
+    await deleteCompletion(db, completion[1]);
+    return Response.json({ ok: true });
+  }
+
   const mutation = mutationFor(method, pathname);
   if (!mutation) return pageUnavailable();
 
