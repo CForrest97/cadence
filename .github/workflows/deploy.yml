@@ -33,9 +33,9 @@ jobs:
       - name: Prepare private deployment configuration
         run: node .github/scripts/prepare-deployment.mjs
         env:
-          CADENCE_D1_DATABASE_ID: ${{ vars.CADENCE_D1_DATABASE_ID }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           ACCESS_TEAM_DOMAIN: ${{ vars.ACCESS_TEAM_DOMAIN }}
-          ACCESS_AUD: ${{ vars.ACCESS_AUD }}
           ACCESS_EMAIL: ${{ secrets.ACCESS_EMAIL }}
       - name: Apply D1 migrations and deploy
         env:

@@ -31,12 +31,11 @@ Set these in the Cadence GitHub **production** environment.
 | `AWS_SECRET_ACCESS_KEY` | Secret | SHA-256 hex digest of the rolled token's raw value |
 | `CLOUDFLARE_ACCOUNT_ID` | Secret | The Cloudflare account ID |
 | `ACCESS_EMAIL` | Secret | The owner's exact login email |
-| `CLOUDFLARE_ZONE_ID` | Variable | The zone ID for `craigforrest.co.uk` |
-| `ACCESS_TEAM_DOMAIN` | Variable | The existing Zero Trust team's hostname, without a scheme or slash |
+| `ACCESS_TEAM_DOMAIN` | Optional variable | The Zero Trust team hostname. Omit it if the token has Access: Organizations, Identity Providers, and Groups Read. |
 
 ### Plan and apply
 
-Use OpenTofu 1.12.x. For a local run, copy `infra/backend.hcl.example` to `infra/backend.hcl` and substitute the account ID. Set the Cloudflare and AWS token credentials in your shell environment. Supply the four OpenTofu inputs using private tfvars or `TF_VAR_cloudflare_account_id`, `TF_VAR_cloudflare_zone_id`, `TF_VAR_access_team_domain`, and `TF_VAR_owner_email`.
+Use OpenTofu 1.12.x. For a local run, copy `infra/backend.hcl.example` to `infra/backend.hcl` and substitute the account ID. Set the Cloudflare and AWS token credentials in your shell environment. Supply the two OpenTofu inputs using private tfvars or `TF_VAR_cloudflare_account_id` and `TF_VAR_owner_email`. OpenTofu finds the zone by its name and account.
 
 After the bootstrap is confirmed, run the following from the repository root.
 
@@ -54,7 +53,7 @@ Review the saved plan and apply it with `tofu -chdir=infra apply initial.tfplan`
 
 ## App deployment
 
-After applying, run `tofu -chdir=infra output -json github_actions_variables`. Add `CADENCE_D1_DATABASE_ID` and `ACCESS_AUD` from the output as **production** variables and keep `ACCESS_TEAM_DOMAIN` set to the same value used in the plan. The deployment uses the existing Cloudflare secrets and `ACCESS_EMAIL` from that environment.
+After applying, the deployment looks up the D1 database by name and the Access audience by hostname using the existing Cloudflare token. For the Zero Trust team hostname, it uses `ACCESS_TEAM_DOMAIN` if set or queries the Zero Trust organization when the token has read access.
 
 **Deploy Cadence** runs on pushes to `main` and can also be run manually on that branch. It applies D1 migrations and ships the Worker code and Access secrets to the provisioned Worker.
 

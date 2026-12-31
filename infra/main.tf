@@ -1,5 +1,15 @@
 locals {
-  hostname = "cadence.craigforrest.co.uk"
+  zone_name = "craigforrest.co.uk"
+  hostname  = "cadence.${local.zone_name}"
+}
+
+data "cloudflare_zone" "cadence" {
+  filter = {
+    name = local.zone_name
+    account = {
+      id = var.cloudflare_account_id
+    }
+  }
 }
 
 resource "cloudflare_worker" "cadence" {
@@ -38,7 +48,7 @@ resource "cloudflare_zero_trust_access_application" "cadence" {
 
 resource "cloudflare_workers_custom_domain" "cadence" {
   account_id = var.cloudflare_account_id
-  zone_id    = var.cloudflare_zone_id
+  zone_id    = data.cloudflare_zone.cadence.id
   hostname   = local.hostname
   service    = cloudflare_worker.cadence.name
 
