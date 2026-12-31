@@ -25,6 +25,10 @@ resource "cloudflare_worker" "cadence" {
 resource "cloudflare_d1_database" "cadence" {
   account_id = var.cloudflare_account_id
   name       = "cadence"
+
+  read_replication = {
+    mode = "disabled"
+  }
 }
 
 resource "cloudflare_zero_trust_access_application" "cadence" {

@@ -2,6 +2,11 @@ name: Check Cadence Cloudflare access
 
 on:
   workflow_dispatch:
+    inputs:
+      verify_site:
+        description: Check the deployed site requires Cloudflare Access sign-in
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -89,3 +94,41 @@ jobs:
             echo '::error::R2 credentials could not access tofu-cadence-state in this Cloudflare account.'
             exit 1
           fi
+
+  site:
+    if: github.ref == 'refs/heads/main' && inputs.verify_site
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify signed-out requests require Access
+        run: |
+          node --input-type=module <<'JS'
+          const origin = 'https://cadence.craigforrest.co.uk';
+          for (const path of ['/', '/api/dashboard', '/app.js']) {
+            let passed = false;
+            let status = 'unreachable';
+            for (let attempt = 0; attempt < 5 && !passed; attempt++) {
+              try {
+                const response = await fetch(origin + path, {
+                  redirect: 'manual',
+                  signal: AbortSignal.timeout(5000),
+                });
+                status = response.status;
+                const location = new URL(response.headers.get('location') ?? '', origin);
+                passed = [302, 303, 307, 308].includes(status) &&
+                  location.protocol === 'https:' &&
+                  location.hostname.endsWith('.cloudflareaccess.com') &&
+                  location.pathname.startsWith('/cdn-cgi/access/login/');
+              } catch {
+                status = 'unreachable';
+              }
+              if (!passed && attempt < 4) await new Promise(resolve => setTimeout(resolve, 3000));
+            }
+            if (!passed) {
+              console.error('::error::' + path + ' did not redirect to Cloudflare Access (response ' + status + ').');
+              process.exitCode = 1;
+            } else {
+              console.log(path + ' requires Cloudflare Access sign-in.');
+            }
+          }
+          JS
