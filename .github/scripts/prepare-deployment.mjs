@@ -9,16 +9,25 @@ const required = {
 };
 
 const settings = {};
+const errors = [];
 for (const [name, format] of Object.entries(required)) {
   const value = process.env[name]?.trim();
-  if (!value || !format.test(value)) throw new Error('Missing or invalid GitHub Actions setting: ' + name);
-  settings[name] = value;
+  if (!value || !format.test(value)) {
+    errors.push('Missing or invalid GitHub Actions production setting: ' + name);
+  } else {
+    settings[name] = value;
+  }
 }
 
 const { CADENCE_D1_DATABASE_ID: databaseId, ...accessSecrets } = settings;
 const config = JSON.parse(await readFile('wrangler.jsonc', 'utf8'));
 if (databaseId === config.d1_databases[0].database_id) {
-  throw new Error('Set CADENCE_D1_DATABASE_ID to the production D1 database ID.');
+  errors.push('Set CADENCE_D1_DATABASE_ID to the production D1 database ID.');
+}
+if (errors.length) {
+  const prefix = process.env.GITHUB_ACTIONS === 'true' ? '::error::' : '';
+  for (const message of errors) console.error(prefix + message);
+  process.exit(1);
 }
 
 config.d1_databases[0].database_id = databaseId;
