@@ -111,4 +111,13 @@ jobs:
             echo '::error::This workflow only creates the four Cadence resources. Review other changes separately.'
             exit 1
           fi
-          tofu apply -input=false initial.tfplan
+          tofu apply -json -input=false initial.tfplan | jq --unbuffered -r '
+            def escape_annotation:
+              gsub("%"; "%25") | gsub("\r"; "%0D") | gsub("\n"; "%0A");
+            if .type == "diagnostic" and .diagnostic.severity == "error" then
+              [.diagnostic.summary, .diagnostic.detail] | map(select(. != null and . != "")) | join(": ") |
+              gsub("[A-Za-z0-9.!#$%&*+/=?^_{}|~-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}"; "[email]") |
+              "::error::" + escape_annotation
+            else
+              .["@message"] // empty
+            end'
