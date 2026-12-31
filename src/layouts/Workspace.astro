@@ -4,6 +4,7 @@ import IconSymbols from '../components/IconSymbols.astro';
 import TaskDialog from '../components/TaskDialog.astro';
 import WorkspaceNav from '../components/WorkspaceNav.astro';
 import { formatDate } from '../server/task-dates.js';
+import { workspaceCss } from '../styles/workspace.js';
 
 const { heading, description, today, dueCount } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -16,7 +17,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     <meta name="theme-color" content="#f8f7f4" />
     <title>Cadence</title>
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="/style.css" />
+    <style is:inline set:html={workspaceCss}></style>
     <script src="../client/workspace.js"></script>
   </head>
   <body>
