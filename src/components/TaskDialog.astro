@@ -1,0 +1,26 @@
+---
+import Icon from './Icon.astro';
+import { categoryIcons } from '../task-categories.js';
+---
+<dialog id="task-dialog" aria-labelledby="dialog-title">
+  <form id="task-form">
+    <div class="dialog-header">
+      <h2 id="dialog-title">New task</h2>
+      <button type="button" class="icon-button" id="close-dialog" aria-label="Close"><Icon name="close" /></button>
+    </div>
+    <label>Task name<input name="title" required maxlength="120" placeholder="e.g. Clean the oven" /></label>
+    <label>Category
+      <select name="category">
+        {Array.from(categoryIcons.keys(), category => <option>{category}</option>)}
+      </select>
+    </label>
+    <label>Repeat every
+      <span class="interval"><input type="number" name="interval_days" min="1" max="3650" required value="7" /><span>days</span></span>
+    </label>
+    <p id="form-error" class="form-error" role="alert" hidden></p>
+    <div class="form-actions">
+      <button type="button" class="button danger" id="delete-task" hidden>Delete task</button>
+      <button type="submit" class="button primary" id="save-task">Save task</button>
+    </div>
+  </form>
+</dialog>

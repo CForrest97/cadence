@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+
+const { task, suggested = false, canComplete = false } = Astro.props;
+---
+{canComplete && (
+  <button type="button" class:list={['button', suggested ? 'light' : 'row-complete']}
+    data-complete={task.id} data-version={task.version}
+    aria-label={suggested ? undefined : `Mark complete: ${task.title}`}>
+    <Icon name="check" />Mark complete
+  </button>
+)}
+<button type="button" class={suggested ? 'button ghost' : 'icon-button'}
+  data-edit={task.id} data-version={task.version} data-title={task.title}
+  data-category={task.category} data-interval={task.interval_days}
+  aria-label={suggested ? undefined : `Edit ${task.title}`}>
+  {suggested ? 'Edit task' : <Icon name="edit" />}
+</button>

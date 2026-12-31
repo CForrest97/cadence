@@ -1,0 +1,25 @@
+---
+import { env } from 'cloudflare:workers';
+import Icon from '../components/Icon.astro';
+import Workspace from '../layouts/Workspace.astro';
+import { categoryIcons } from '../task-categories.js';
+import { formatDate } from '../server/task-dates.js';
+import { loadHistory } from '../server/tasks.js';
+
+const { today, dueCount, completions } = await loadHistory(env.DB);
+---
+<Workspace heading="History" description="Look back at the tasks you’ve completed." today={today} dueCount={dueCount}>
+  {completions.length ? (
+    <div class="rows">
+      {completions.map(({ task_title, category, completed_at }) => (
+        <div class="row">
+          <div class="row-main">
+            <span class:list={['row-icon', category.toLowerCase()]}><Icon name={categoryIcons.get(category) ?? 'stack'} /></span>
+            <span class="row-text"><strong>{task_title}</strong><small>{category}</small></span>
+          </div>
+          <div class="row-end"><small>{formatDate(completed_at, { day: 'numeric', month: 'short', year: 'numeric' })}</small></div>
+        </div>
+      ))}
+    </div>
+  ) : <p class="blank">Your completed tasks will appear here.</p>}
+</Workspace>

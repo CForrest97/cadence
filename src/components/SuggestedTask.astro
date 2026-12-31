@@ -1,0 +1,35 @@
+---
+import Icon from './Icon.astro';
+import ReviewOrbit from './ReviewOrbit.astro';
+import TaskControls from './TaskControls.astro';
+import { categoryIcons } from '../task-categories.js';
+import { formatDate, formatDueDate, formatInterval } from '../server/task-dates.js';
+
+const { task, nextDue, today } = Astro.props;
+---
+<div class="hero">
+  <ReviewOrbit />
+  {task ? (
+    <>
+      <span class="tag"><Icon name={categoryIcons.get(task.category) ?? 'stack'} />{task.category}</span>
+      <h3>{task.title}</h3>
+      <p>{formatInterval(task.interval_days)} · {formatDueDate(task.due_on, today)}</p>
+      <div class="hero-actions"><TaskControls task={task} suggested canComplete /></div>
+    </>
+  ) : nextDue ? (
+    <>
+      <span class="tag"><Icon name="check" />All clear</span>
+      <h3>You’re caught up.</h3>
+      <p>Your next task is due {formatDate(nextDue, { day: 'numeric', month: 'long' })}.</p>
+    </>
+  ) : (
+    <>
+      <span class="tag"><Icon name="stack" />Daily review</span>
+      <h3>Start with one task.</h3>
+      <p>Give it a repeat interval and it’ll find its way back here.</p>
+      <div class="hero-actions">
+        <button type="button" class="button light" data-new><Icon name="plus" />Add your first task</button>
+      </div>
+    </>
+  )}
+</div>

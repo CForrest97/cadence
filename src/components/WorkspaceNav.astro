@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+
+const { currentPath, dueCount } = Astro.props;
+const links = [
+  { href: '/', label: 'Review', icon: 'stack' },
+  { href: '/tasks', label: 'All tasks', icon: 'list' },
+  { href: '/history', label: 'History', icon: 'history' },
+];
+---
+<aside class="sidebar">
+  <a href="/" class="brand"><img src="/mark.svg" alt="" width="36" height="36" />Cadence</a>
+  <nav aria-label="Workspace">
+    {links.map(({ href, label, icon }) => (
+      <a href={href} aria-current={currentPath === href ? 'page' : undefined}>
+        <Icon name={icon} />{label}
+        {href === '/' && <span id="nav-count" class="nav-count" hidden={!dueCount}>{dueCount}</span>}
+      </a>
+    ))}
+  </nav>
+  <div class="private"><Icon name="lock" />Private workspace</div>
+</aside>
