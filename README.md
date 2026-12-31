@@ -4,7 +4,7 @@ Cadence is a private review list for recurring tasks. New tasks are due immediat
 
 ## Local development
 
-Use Node.js 22 or newer and npm.
+Use Node.js 22.12 or newer and npm.
 
 ```sh
 npm ci
@@ -12,7 +12,9 @@ npm run db:local
 npm run dev
 ```
 
-Open `http://127.0.0.1:3000`. Local development uses a local D1 database and loopback-only access without a Cloudflare login. `npm run build` bundles the Worker in dry-run mode.
+Open `http://127.0.0.1:3000`. Local development uses a local D1 database and loopback-only access without a Cloudflare login. `npm run dev` builds Astro and serves the built Worker. Restart it after editing source files.
+
+Review, All tasks, and History render on the server from `src/pages/`. UI components live in `src/components/`. The browser code in `src/client/` handles the task dialog and submits changes through the existing API. `src/server/` contains the D1 queries, Review ranking, and access checks. The Worker checks access before Astro handles pages and assets.
 
 ## Private Cloudflare infrastructure
 

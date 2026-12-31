@@ -1,0 +1,30 @@
+---
+import { env } from 'cloudflare:workers';
+import Icon from '../components/Icon.astro';
+import SuggestedTask from '../components/SuggestedTask.astro';
+import TaskList from '../components/TaskList.astro';
+import Workspace from '../layouts/Workspace.astro';
+import { loadReview } from '../server/review.js';
+
+const { today, dueCount, suggestedTask, otherDueTasks, upcoming } = await loadReview(env.DB);
+---
+<Workspace heading="Daily review" description="Make time for the things that tend to slip." today={today} dueCount={dueCount}>
+  <section aria-labelledby="next">
+    <div class="section-title"><h2 id="next">Suggested next</h2><span class="count">{dueCount} due</span></div>
+    <SuggestedTask task={suggestedTask} nextDue={upcoming[0]?.due_on} today={today} />
+  </section>
+  {otherDueTasks.length > 0 && (
+    <section class="row-group" aria-labelledby="due-tasks">
+      <div class="section-title"><h2 id="due-tasks">Due tasks</h2></div>
+      <TaskList tasks={otherDueTasks} today={today} canComplete />
+    </section>
+  )}
+  <section class="row-group" aria-labelledby="upcoming">
+    <div class="section-title">
+      <h2 id="upcoming">Coming up</h2>
+      <a class="text-button" href="/tasks">All tasks <Icon name="arrow" /></a>
+    </div>
+    <TaskList tasks={upcoming.slice(0, 5)} today={today}
+      emptyMessage="Scheduled tasks will appear here after you complete them." />
+  </section>
+</Workspace>

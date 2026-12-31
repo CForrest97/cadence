@@ -1,0 +1,14 @@
+---
+import { env } from 'cloudflare:workers';
+import TaskList from '../components/TaskList.astro';
+import Workspace from '../layouts/Workspace.astro';
+import { londonToday } from '../server/task-dates.js';
+import { listTasks } from '../server/tasks.js';
+
+const today = londonToday();
+const tasks = await listTasks(env.DB);
+const dueCount = tasks.filter(task => task.due_on <= today).length;
+---
+<Workspace heading="All tasks" description="Manage what repeats and when it comes back." today={today} dueCount={dueCount}>
+  <TaskList tasks={tasks} today={today} emptyMessage="Add a task to start building your routine." />
+</Workspace>

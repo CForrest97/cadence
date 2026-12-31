@@ -76,7 +76,7 @@ h1 { font: 500 clamp(42px, 6vw, 70px)/1.06 Georgia, serif; letter-spacing: -.065
 .icon-button:hover { background: var(--lavender); color: var(--purple); }
 .text-button { border: 0; background: none; color: var(--purple); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
 .text-button:hover { text-decoration: underline; }
-.blank, .loading, .notice { background: var(--surface); padding: 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 14px; }
+.blank, .notice { background: var(--surface); padding: 18px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); font-size: 14px; }
 .notice { margin-bottom: 16px; }
 dialog { width: min(440px, calc(100% - 24px)); padding: 24px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); }
 dialog::backdrop { background: #20172d87; }
