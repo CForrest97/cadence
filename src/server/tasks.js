@@ -1,7 +1,8 @@
 import { londonToday } from './task-dates.js';
 
 const tasksInDueDateOrder = 'SELECT * FROM tasks ORDER BY due_on, created_at, id';
-const completionsByMostRecent = 'SELECT * FROM completions ORDER BY completed_at DESC, id DESC';
+const completionsByMostRecent = `SELECT id, task_id, task_title, category, completed_at
+  FROM completions ORDER BY completed_at DESC, id DESC`;
 
 export async function listTasks(db) {
   const { results } = await db.prepare(tasksInDueDateOrder).all();
@@ -53,8 +54,23 @@ export async function deleteTask(db, id, version) {
   return result.meta.changes > 0;
 }
 
-export async function deleteCompletion(db, id) {
-  await db.prepare('DELETE FROM completions WHERE id = ?').bind(id).run();
+export async function deleteCompletion(db, id, now = new Date()) {
+  // Completions recorded before the due date was saved can only be made due again.
+  // Use insertion order to find the last schedule change even if timestamps tie.
+  await db.batch([
+    db
+      .prepare(
+        `UPDATE tasks SET due_on = COALESCE(completion.previous_due_on, min(tasks.due_on, ?)),
+        version = tasks.version + 1
+      FROM completions AS completion
+      WHERE completion.id = ? AND tasks.id = completion.task_id AND NOT EXISTS (
+        SELECT 1 FROM completions AS newer
+        WHERE newer.task_id = completion.task_id AND newer.rowid > completion.rowid
+      )`,
+      )
+      .bind(londonToday(now), id),
+    db.prepare('DELETE FROM completions WHERE id = ?').bind(id),
+  ]);
 }
 
 export async function completeTask(db, id, version, now = new Date()) {
@@ -62,8 +78,8 @@ export async function completeTask(db, id, version, now = new Date()) {
   const [recorded] = await db.batch([
     db
       .prepare(
-        `INSERT INTO completions (id, task_id, task_title, category, completed_at)
-      SELECT ?, id, title, category, ? FROM tasks WHERE id = ? AND version = ?`,
+        `INSERT INTO completions (id, task_id, task_title, category, completed_at, previous_due_on)
+      SELECT ?, id, title, category, ?, due_on FROM tasks WHERE id = ? AND version = ?`,
       )
       .bind(crypto.randomUUID(), now.toISOString(), id, version),
     db
