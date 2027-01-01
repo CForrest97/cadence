@@ -1,17 +1,11 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 
 export default [
-  { ignores: ['.astro/', '.wrangler/', 'dist/'] },
+  { ignores: ['.astro/', 'worker-configuration.d.ts', '.wrangler/', 'dist/'] },
   js.configs.recommended,
-  {
-    files: ['src/client/**/*.js'],
-    languageOptions: { globals: globals.browser },
-  },
-  {
-    files: ['src/worker.js', 'src/server/**/*.js'],
-    languageOptions: { globals: globals.worker },
-  },
+  ...tseslint.configs.recommended,
   {
     files: ['astro.config.mjs', '.github/scripts/**/*.mjs'],
     languageOptions: { globals: globals.nodeBuiltin },

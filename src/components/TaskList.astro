@@ -1,8 +1,17 @@
 ---
 import Icon from './Icon.astro';
 import TaskControls from './TaskControls.astro';
-import { categoryIcons } from '../task-categories.js';
-import { formatDueDate, formatInterval } from '../server/task-dates.js';
+import { categoryIcons } from '../task-categories.ts';
+import { formatDueDate, formatInterval } from '../server/task-dates.ts';
+
+import type { Task } from '../task-types.ts';
+
+interface Props {
+  tasks: Task[];
+  today: string;
+  emptyMessage?: string;
+  canComplete?: boolean;
+}
 
 const { tasks, today, emptyMessage, canComplete = false } = Astro.props;
 ---

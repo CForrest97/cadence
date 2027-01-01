@@ -1,6 +1,14 @@
 ---
 import Icon from './Icon.astro';
 
+import type { Task } from '../task-types.ts';
+
+interface Props {
+  task: Task;
+  suggested?: boolean;
+  canComplete?: boolean;
+}
+
 const { task, suggested = false, canComplete = false } = Astro.props;
 ---
 

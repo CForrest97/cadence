@@ -1,5 +1,6 @@
 node_modules/
 .astro/
+/worker-configuration.d.ts
 .wrangler/
 dist/
 .dev.vars*

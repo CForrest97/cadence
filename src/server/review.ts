@@ -1,7 +1,7 @@
-import { daysOverdue, londonToday } from './task-dates.js';
-import { listTasks } from './tasks.js';
+import { daysOverdue, londonToday } from './task-dates.ts';
+import { listTasks } from './tasks.ts';
 
-export async function loadReview(db) {
+export async function loadReview(db: D1Database) {
   const today = londonToday();
   const tasks = await listTasks(db);
   const due = tasks.filter((task) => task.due_on <= today);
