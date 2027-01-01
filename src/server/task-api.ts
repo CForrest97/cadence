@@ -1,4 +1,4 @@
-import { categoryIcons } from '../task-categories.js';
+import { categoryIcons } from '../task-categories.ts';
 import {
   completeTask,
   createTask,
@@ -6,19 +6,24 @@ import {
   deleteTask,
   loadDashboard,
   updateTask,
-} from './tasks.js';
+} from './tasks.ts';
+
+type Mutation = { action: 'create' } | { action: 'edit' | 'delete' | 'complete'; id: string };
 
 const taskPath = /^\/api\/tasks\/([0-9a-f-]{36})(\/complete)?$/;
 const completionPath =
   /^\/api\/completions\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
-function error(message, status) {
+function error(message: string, status: number) {
   return Response.json({ error: message }, { status });
 }
 
+const invalidTask = () =>
+  error('Enter a title, a category and an interval from 1 to 3650 days.', 400);
+
 const pageUnavailable = () => error('Page unavailable.', 404);
 
-function mutationFor(method, pathname) {
+function mutationFor(method: string, pathname: string): Mutation | undefined {
   if (method === 'POST' && pathname === '/api/tasks') return { action: 'create' };
 
   const match = pathname.match(taskPath);
@@ -29,28 +34,30 @@ function mutationFor(method, pathname) {
   if (method === 'DELETE') return { action: 'delete', id };
 }
 
-async function readJson(request) {
+async function readJson(request: Request) {
   if (!request.headers.get('Content-Type')?.startsWith('application/json')) return;
-  const body = await request.json().catch(() => null);
-  return body && typeof body === 'object' ? body : undefined;
+  const body: unknown = await request.json().catch(() => null);
+  return body && typeof body === 'object' ? (body as Record<string, unknown>) : undefined;
 }
 
-function validateTask(data) {
+function validateTask(data: Record<string, unknown>) {
   const title = typeof data.title === 'string' ? data.title.trim() : '';
-  const { category, interval_days: days, version } = data;
+  const { category, interval_days: days } = data;
   if (
     title &&
     title.length <= 120 &&
+    typeof category === 'string' &&
     categoryIcons.has(category) &&
+    typeof days === 'number' &&
     Number.isInteger(days) &&
     days >= 1 &&
     days <= 3650
   ) {
-    return { title, category, interval_days: days, version };
+    return { title, category, interval_days: days };
   }
 }
 
-export async function handleTaskApi(request, db, { pathname, origin }) {
+export async function handleTaskApi(request: Request, db: D1Database, { pathname, origin }: URL) {
   const { method } = request;
   if (method === 'GET' && pathname === '/api/dashboard') {
     return Response.json(await loadDashboard(db));
@@ -70,24 +77,28 @@ export async function handleTaskApi(request, db, { pathname, origin }) {
 
   const data = await readJson(request);
   if (!data) return error('Invalid request.', 400);
+  if (mutation.action === 'create') {
+    const task = validateTask(data);
+    if (!task) return invalidTask();
+    await createTask(db, task);
+    return Response.json({ ok: true }, { status: 201 });
+  }
+
   const { action, id } = mutation;
-  if (action !== 'create' && (!Number.isSafeInteger(data.version) || data.version < 1)) {
+  const { version } = data;
+  if (typeof version !== 'number' || !Number.isSafeInteger(version) || version < 1) {
     return error('Invalid task version.', 400);
   }
 
   let changed;
-  if (action === 'create' || action === 'edit') {
+  if (action === 'edit') {
     const task = validateTask(data);
-    if (!task) return error('Enter a title, a category and an interval from 1 to 3650 days.', 400);
-    if (action === 'create') {
-      await createTask(db, task);
-      return Response.json({ ok: true }, { status: 201 });
-    }
-    changed = await updateTask(db, id, task);
+    if (!task) return invalidTask();
+    changed = await updateTask(db, id, { ...task, version });
   } else if (action === 'delete') {
-    changed = await deleteTask(db, id, data.version);
+    changed = await deleteTask(db, id, version);
   } else {
-    changed = await completeTask(db, id, data.version);
+    changed = await completeTask(db, id, version);
   }
 
   return changed

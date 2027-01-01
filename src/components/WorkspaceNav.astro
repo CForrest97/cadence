@@ -1,6 +1,11 @@
 ---
 import Icon from './Icon.astro';
 
+interface Props {
+  currentPath: string;
+  dueCount: number;
+}
+
 const { currentPath, dueCount } = Astro.props;
 const links = [
   { href: '/', label: 'Review', icon: 'stack' },

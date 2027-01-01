@@ -1,0 +1,6 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": { "lib": ["ESNext"] },
+  "include": [".astro/types.d.ts", "worker-configuration.d.ts", "src/**/*"],
+  "exclude": ["src/client"]
+}

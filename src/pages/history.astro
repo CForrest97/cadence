@@ -2,9 +2,9 @@
 import { env } from 'cloudflare:workers';
 import Icon from '../components/Icon.astro';
 import Workspace from '../layouts/Workspace.astro';
-import { categoryIcons } from '../task-categories.js';
-import { formatDate } from '../server/task-dates.js';
-import { loadHistory } from '../server/tasks.js';
+import { categoryIcons } from '../task-categories.ts';
+import { formatDate } from '../server/task-dates.ts';
+import { loadHistory } from '../server/tasks.ts';
 
 const { today, dueCount, completions } = await loadHistory(env.DB);
 ---

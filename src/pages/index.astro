@@ -4,7 +4,7 @@ import Icon from '../components/Icon.astro';
 import SuggestedTask from '../components/SuggestedTask.astro';
 import TaskList from '../components/TaskList.astro';
 import Workspace from '../layouts/Workspace.astro';
-import { loadReview } from '../server/review.js';
+import { loadReview } from '../server/review.ts';
 
 const { today, dueCount, suggestedTask, otherDueTasks, upcoming } = await loadReview(env.DB);
 ---

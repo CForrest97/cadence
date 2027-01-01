@@ -2,8 +2,16 @@
 import Icon from './Icon.astro';
 import ReviewOrbit from './ReviewOrbit.astro';
 import TaskControls from './TaskControls.astro';
-import { categoryIcons } from '../task-categories.js';
-import { formatDate, formatDueDate, formatInterval } from '../server/task-dates.js';
+import { categoryIcons } from '../task-categories.ts';
+import { formatDate, formatDueDate, formatInterval } from '../server/task-dates.ts';
+
+import type { Task } from '../task-types.ts';
+
+interface Props {
+  task?: Task;
+  nextDue?: string;
+  today: string;
+}
 
 const { task, nextDue, today } = Astro.props;
 ---

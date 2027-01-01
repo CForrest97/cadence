@@ -3,8 +3,15 @@ import Icon from '../components/Icon.astro';
 import IconSymbols from '../components/IconSymbols.astro';
 import TaskDialog from '../components/TaskDialog.astro';
 import WorkspaceNav from '../components/WorkspaceNav.astro';
-import { formatDate } from '../server/task-dates.js';
-import { workspaceCss } from '../styles/workspace.js';
+import { formatDate } from '../server/task-dates.ts';
+import { workspaceCss } from '../styles/workspace.ts';
+
+interface Props {
+  heading: string;
+  description: string;
+  today: string;
+  dueCount: number;
+}
 
 const { heading, description, today, dueCount } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -23,7 +30,7 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
     <title>Cadence</title>
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
     <style is:inline set:html={workspaceCss}></style>
-    <script src="../client/workspace.js"></script>
+    <script src="../client/workspace.ts"></script>
   </head>
   <body>
     <IconSymbols />

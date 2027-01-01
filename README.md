@@ -14,7 +14,7 @@ npm run dev
 
 Open `http://127.0.0.1:3000`. Local development uses a local D1 database and loopback-only access without a Cloudflare login. `npm run dev` builds Astro and serves the built Worker. Restart it after editing source files.
 
-Run `npm run format` to apply Prettier formatting. Pull requests run `npm run format:check`, `npm run lint`, and `npm run build`, along with GitHub Actions linting and OpenTofu validation.
+Run `npm run format` to apply Prettier formatting. Run `npm run typecheck` to generate Cloudflare binding types and check the TypeScript and Astro source. Pull requests run formatting, linting, type checking, and the production build, along with GitHub Actions linting and OpenTofu validation.
 
 Review, All tasks, and History render on the server from `src/pages/`. UI components live in `src/components/`. The browser code in `src/client/` handles the task dialog and submits changes through the existing API. `src/server/` contains the D1 queries, Review ranking, and access checks. The Worker checks access before Astro handles pages and assets.
 

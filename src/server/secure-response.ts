@@ -1,6 +1,6 @@
-import { workspaceCssHash } from '../styles/workspace.js';
+import { workspaceCssHash } from '../styles/workspace.ts';
 
-export function secureResponse(response) {
+export function secureResponse(response: Response) {
   const headers = new Headers(response.headers);
   headers.set('Cache-Control', 'private, no-store');
   headers.set('X-Content-Type-Options', 'nosniff');

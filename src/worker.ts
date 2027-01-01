@@ -1,7 +1,7 @@
 import astro from '@astrojs/cloudflare/entrypoints/server';
-import { isAuthorized } from './server/access.js';
-import { secureResponse } from './server/secure-response.js';
-import { handleTaskApi } from './server/task-api.js';
+import { isAuthorized } from './server/access.ts';
+import { secureResponse } from './server/secure-response.ts';
+import { handleTaskApi } from './server/task-api.ts';
 
 export default {
   async fetch(request, env, context) {
@@ -27,4 +27,4 @@ export default {
       );
     }
   },
-};
+} satisfies ExportedHandler<Cloudflare.Env>;

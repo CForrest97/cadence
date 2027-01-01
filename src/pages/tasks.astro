@@ -2,8 +2,8 @@
 import { env } from 'cloudflare:workers';
 import TaskList from '../components/TaskList.astro';
 import Workspace from '../layouts/Workspace.astro';
-import { londonToday } from '../server/task-dates.js';
-import { listTasks } from '../server/tasks.js';
+import { londonToday } from '../server/task-dates.ts';
+import { listTasks } from '../server/tasks.ts';
 
 const today = londonToday();
 const tasks = await listTasks(env.DB);

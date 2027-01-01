@@ -1,9 +1,9 @@
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 
 const SITE = 'cadence.craigforrest.co.uk';
-const keySets = new Map();
+const keySets = new Map<string, ReturnType<typeof createRemoteJWKSet>>();
 
-export async function isAuthorized(request, env, url) {
+export async function isAuthorized(request: Request, env: Cloudflare.Env, url: URL) {
   if (env.CADENCE_LOCAL_DEV === '1' && url.hostname === '127.0.0.1') return true;
   const { ACCESS_TEAM_DOMAIN: team, ACCESS_AUD: audience, ACCESS_EMAIL: owner } = env;
   const assertion = request.headers.get('Cf-Access-Jwt-Assertion');
@@ -17,11 +17,13 @@ export async function isAuthorized(request, env, url) {
     return false;
 
   const issuer = 'https://' + team;
-  if (!keySets.has(issuer)) {
-    keySets.set(issuer, createRemoteJWKSet(new URL('/cdn-cgi/access/certs', issuer)));
+  let keySet = keySets.get(issuer);
+  if (!keySet) {
+    keySet = createRemoteJWKSet(new URL('/cdn-cgi/access/certs', issuer));
+    keySets.set(issuer, keySet);
   }
   try {
-    const { payload } = await jwtVerify(assertion, keySets.get(issuer), {
+    const { payload } = await jwtVerify(assertion, keySet, {
       issuer,
       audience,
       algorithms: ['RS256'],
