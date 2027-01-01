@@ -6,15 +6,20 @@ import { formatDueDate, formatInterval } from '../server/task-dates.js';
 
 const { tasks, today, emptyMessage, canComplete = false } = Astro.props;
 ---
+
 {tasks.length ? (
   <div class="rows">
-    {tasks.map(task => (
+    {tasks.map((task) => (
       <div class:list={['row', { 'row-actionable': canComplete }]}>
         <div class="row-main">
-          <span class:list={['row-icon', task.category.toLowerCase()]}><Icon name={categoryIcons.get(task.category) ?? 'stack'} /></span>
+          <span class:list={['row-icon', task.category.toLowerCase()]}>
+            <Icon name={categoryIcons.get(task.category) ?? 'stack'} />
+          </span>
           <span class="row-text">
             <strong>{task.title}</strong>
-            <small>{task.category} · {formatInterval(task.interval_days)}</small>
+            <small>
+              {task.category} · {formatInterval(task.interval_days)}
+            </small>
             {canComplete && <small>{formatDueDate(task.due_on, today)}</small>}
           </span>
         </div>
@@ -25,4 +30,6 @@ const { tasks, today, emptyMessage, canComplete = false } = Astro.props;
       </div>
     ))}
   </div>
-) : <p class="blank">{emptyMessage}</p>}
+) : (
+  <p class="blank">{emptyMessage}</p>
+)}

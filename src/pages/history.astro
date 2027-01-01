@@ -8,23 +8,44 @@ import { loadHistory } from '../server/tasks.js';
 
 const { today, dueCount, completions } = await loadHistory(env.DB);
 ---
-<Workspace heading="History" description="Look back at the tasks you’ve completed." today={today} dueCount={dueCount}>
+
+<Workspace
+  heading="History"
+  description="Look back at the tasks you’ve completed."
+  today={today}
+  dueCount={dueCount}
+>
   {completions.length ? (
     <div class="rows">
       {completions.map(({ id, task_title, category, completed_at }) => (
         <div class="row">
           <div class="row-main">
-            <span class:list={['row-icon', category.toLowerCase()]}><Icon name={categoryIcons.get(category) ?? 'stack'} /></span>
-            <span class="row-text"><strong>{task_title}</strong><small>{category}</small></span>
+            <span class:list={['row-icon', category.toLowerCase()]}>
+              <Icon name={categoryIcons.get(category) ?? 'stack'} />
+            </span>
+            <span class="row-text">
+              <strong>{task_title}</strong>
+              <small>{category}</small>
+            </span>
           </div>
           <div class="row-end">
-            <small>{formatDate(completed_at, { day: 'numeric', month: 'short', year: 'numeric' })}</small>
-            <button type="button" class="icon-button" data-delete-completion={id} aria-label={`Delete completion for ${task_title}`} title="Delete completion">
+            <small>
+              {formatDate(completed_at, { day: 'numeric', month: 'short', year: 'numeric' })}
+            </small>
+            <button
+              type="button"
+              class="icon-button"
+              data-delete-completion={id}
+              aria-label={`Delete completion for ${task_title}`}
+              title="Delete completion"
+            >
               <Icon name="trash" />
             </button>
           </div>
         </div>
       ))}
     </div>
-  ) : <p class="blank">Your completed tasks will appear here.</p>}
+  ) : (
+    <p class="blank">Your completed tasks will appear here.</p>
+  )}
 </Workspace>

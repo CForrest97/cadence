@@ -19,10 +19,12 @@ export default {
       }
       return secureResponse(await astro.fetch(request, env, context));
     } catch {
-      return secureResponse(Response.json(
-        { error: 'Cadence could not complete that request. Try again.' },
-        { status: 500 },
-      ));
+      return secureResponse(
+        Response.json(
+          { error: 'Cadence could not complete that request. Try again.' },
+          { status: 500 },
+        ),
+      );
     }
   },
 };

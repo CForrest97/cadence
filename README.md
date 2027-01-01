@@ -4,7 +4,7 @@ Cadence is a private review list for recurring tasks. New tasks are due immediat
 
 ## Local development
 
-Use Node.js 22.12 or newer and npm.
+Use Node.js 22.13+ on the 22.x release line, or Node.js 24 or newer, with npm.
 
 ```sh
 npm ci
@@ -13,6 +13,8 @@ npm run dev
 ```
 
 Open `http://127.0.0.1:3000`. Local development uses a local D1 database and loopback-only access without a Cloudflare login. `npm run dev` builds Astro and serves the built Worker. Restart it after editing source files.
+
+Run `npm run format` to apply Prettier formatting. Pull requests run `npm run format:check`, `npm run lint`, and `npm run build`, along with GitHub Actions linting and OpenTofu validation.
 
 Review, All tasks, and History render on the server from `src/pages/`. UI components live in `src/components/`. The browser code in `src/client/` handles the task dialog and submits changes through the existing API. `src/server/` contains the D1 queries, Review ranking, and access checks. The Worker checks access before Astro handles pages and assets.
 
@@ -26,14 +28,14 @@ Confirm in the infra repository that commit `9972f34` was applied and that `tofu
 
 Set these in the Cadence GitHub repository under **Settings → Secrets and variables → Actions**. Use repository secrets and variables.
 
-| Setting | Type | Value |
-| --- | --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Secret | Raw value of the rolled account token |
-| `AWS_ACCESS_KEY_ID` | Secret | ID of the account token |
-| `AWS_SECRET_ACCESS_KEY` | Secret | SHA-256 hex digest of the rolled token's raw value |
-| `CLOUDFLARE_ACCOUNT_ID` | Secret | The Cloudflare account ID |
-| `ACCESS_EMAIL` | Secret | The owner's exact login email |
-| `ACCESS_TEAM_DOMAIN` | Optional variable | The Zero Trust team hostname. Omit it if the token has Access: Organizations, Identity Providers, and Groups Read. |
+| Setting                 | Type              | Value                                                                                                              |
+| ----------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `CLOUDFLARE_API_TOKEN`  | Secret            | Raw value of the rolled account token                                                                              |
+| `AWS_ACCESS_KEY_ID`     | Secret            | ID of the account token                                                                                            |
+| `AWS_SECRET_ACCESS_KEY` | Secret            | SHA-256 hex digest of the rolled token's raw value                                                                 |
+| `CLOUDFLARE_ACCOUNT_ID` | Secret            | The Cloudflare account ID                                                                                          |
+| `ACCESS_EMAIL`          | Secret            | The owner's exact login email                                                                                      |
+| `ACCESS_TEAM_DOMAIN`    | Optional variable | The Zero Trust team hostname. Omit it if the token has Access: Organizations, Identity Providers, and Groups Read. |
 
 ### Plan and apply
 

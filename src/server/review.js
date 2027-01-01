@@ -4,8 +4,8 @@ import { listTasks } from './tasks.js';
 export async function loadReview(db) {
   const today = londonToday();
   const tasks = await listTasks(db);
-  const due = tasks.filter(task => task.due_on <= today);
-  const upcoming = tasks.filter(task => task.due_on > today);
+  const due = tasks.filter((task) => task.due_on <= today);
+  const upcoming = tasks.filter((task) => task.due_on > today);
 
   // A stable sort keeps the query's due date, creation time and ID order for remaining ties.
   due.sort((left, right) => {
