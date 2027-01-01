@@ -10,7 +10,10 @@ async function sendTaskMutation(path, method, data) {
   }
   if (!response.ok) {
     const result = await response.json().catch(() => null);
-    throw new TaskRequestError(result?.error ?? 'Cadence could not complete that request.', response.status);
+    throw new TaskRequestError(
+      result?.error ?? 'Cadence could not complete that request.',
+      response.status,
+    );
   }
 }
 

@@ -27,22 +27,29 @@ export async function loadDashboard(db) {
 }
 
 export async function createTask(db, { title, category, interval_days }, now = new Date()) {
-  await db.prepare(
-    'INSERT INTO tasks (id, title, category, interval_days, due_on, created_at) VALUES (?, ?, ?, ?, ?, ?)',
-  ).bind(crypto.randomUUID(), title, category, interval_days, londonToday(now), now.toISOString()).run();
+  await db
+    .prepare(
+      'INSERT INTO tasks (id, title, category, interval_days, due_on, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    )
+    .bind(crypto.randomUUID(), title, category, interval_days, londonToday(now), now.toISOString())
+    .run();
 }
 
 export async function updateTask(db, id, { title, category, interval_days, version }) {
-  const result = await db.prepare(
-    'UPDATE tasks SET title = ?, category = ?, interval_days = ?, version = version + 1 WHERE id = ? AND version = ?',
-  ).bind(title, category, interval_days, id, version).run();
+  const result = await db
+    .prepare(
+      'UPDATE tasks SET title = ?, category = ?, interval_days = ?, version = version + 1 WHERE id = ? AND version = ?',
+    )
+    .bind(title, category, interval_days, id, version)
+    .run();
   return result.meta.changes > 0;
 }
 
 export async function deleteTask(db, id, version) {
-  const result = await db.prepare(
-    'DELETE FROM tasks WHERE id = ? AND version = ?',
-  ).bind(id, version).run();
+  const result = await db
+    .prepare('DELETE FROM tasks WHERE id = ? AND version = ?')
+    .bind(id, version)
+    .run();
   return result.meta.changes > 0;
 }
 
@@ -53,11 +60,17 @@ export async function deleteCompletion(db, id) {
 export async function completeTask(db, id, version, now = new Date()) {
   const today = londonToday(now);
   const [recorded] = await db.batch([
-    db.prepare(`INSERT INTO completions (id, task_id, task_title, category, completed_at)
-      SELECT ?, id, title, category, ? FROM tasks WHERE id = ? AND version = ?`)
+    db
+      .prepare(
+        `INSERT INTO completions (id, task_id, task_title, category, completed_at)
+      SELECT ?, id, title, category, ? FROM tasks WHERE id = ? AND version = ?`,
+      )
       .bind(crypto.randomUUID(), now.toISOString(), id, version),
-    db.prepare(`UPDATE tasks SET due_on = date(?, '+' || interval_days || ' days'), version = version + 1
-      WHERE id = ? AND version = ?`)
+    db
+      .prepare(
+        `UPDATE tasks SET due_on = date(?, '+' || interval_days || ' days'), version = version + 1
+      WHERE id = ? AND version = ?`,
+      )
       .bind(today, id, version),
   ]);
   return recorded.meta.changes > 0;

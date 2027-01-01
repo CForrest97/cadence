@@ -37,11 +37,11 @@ export function bindTaskDialog(runMutation) {
   dialog.querySelector('#close-dialog').addEventListener('click', () => {
     if (!saveButton.disabled) dialog.close();
   });
-  dialog.addEventListener('cancel', event => {
+  dialog.addEventListener('cancel', (event) => {
     if (saveButton.disabled) event.preventDefault();
   });
 
-  form.addEventListener('submit', event => {
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
     const fields = Object.fromEntries(new FormData(form));
     fields.interval_days = Number(fields.interval_days);
@@ -56,7 +56,8 @@ export function bindTaskDialog(runMutation) {
 
   deleteButton.addEventListener('click', () => {
     const task = editing;
-    if (!task || !window.confirm('Delete this task? Its past completions will remain in History.')) return;
+    if (!task || !window.confirm('Delete this task? Its past completions will remain in History.'))
+      return;
     void runMutation(() => deleteTask(task.id, task.version), 'Task deleted.', deleteButton);
   });
 

@@ -1,8 +1,16 @@
 import { categoryIcons } from '../task-categories.js';
-import { completeTask, createTask, deleteCompletion, deleteTask, loadDashboard, updateTask } from './tasks.js';
+import {
+  completeTask,
+  createTask,
+  deleteCompletion,
+  deleteTask,
+  loadDashboard,
+  updateTask,
+} from './tasks.js';
 
 const taskPath = /^\/api\/tasks\/([0-9a-f-]{36})(\/complete)?$/;
-const completionPath = /^\/api\/completions\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+const completionPath =
+  /^\/api\/completions\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 
 function error(message, status) {
   return Response.json({ error: message }, { status });
@@ -30,8 +38,14 @@ async function readJson(request) {
 function validateTask(data) {
   const title = typeof data.title === 'string' ? data.title.trim() : '';
   const { category, interval_days: days, version } = data;
-  if (title && title.length <= 120 && categoryIcons.has(category) &&
-      Number.isInteger(days) && days >= 1 && days <= 3650) {
+  if (
+    title &&
+    title.length <= 120 &&
+    categoryIcons.has(category) &&
+    Number.isInteger(days) &&
+    days >= 1 &&
+    days <= 3650
+  ) {
     return { title, category, interval_days: days, version };
   }
 }

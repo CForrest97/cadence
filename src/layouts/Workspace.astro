@@ -9,12 +9,16 @@ import { workspaceCss } from '../styles/workspace.js';
 const { heading, description, today, dueCount } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Cadence is a private workspace for reviewing due tasks, setting repeat intervals, and tracking what you’ve completed." />
+    <meta
+      name="description"
+      content="Cadence is a private workspace for reviewing due tasks, setting repeat intervals, and tracking what you’ve completed."
+    />
     <meta name="theme-color" content="#f8f7f4" />
     <title>Cadence</title>
     <link rel="icon" href="/mark.svg" type="image/svg+xml" />
@@ -28,14 +32,21 @@ const currentPath = Astro.url.pathname.replace(/\/$/, '') || '/';
       <main>
         <header class="page-header">
           <div>
-            <p id="today" class="eyebrow">{formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+            <p id="today" class="eyebrow">
+              {formatDate(today, { weekday: 'long', day: 'numeric', month: 'long' })}
+            </p>
             <h1>{heading}</h1>
             <p class="intro">{description}</p>
           </div>
-          <button type="button" class="button primary" id="new-task" data-new><Icon name="plus" />New task</button>
+          <button type="button" class="button primary" id="new-task" data-new>
+            <Icon name="plus" />
+            New task
+          </button>
         </header>
         <p id="notice" class="notice" role="status" hidden></p>
-        <section id="content" aria-label="Cadence workspace"><slot /></section>
+        <section id="content" aria-label="Cadence workspace">
+          <slot />
+        </section>
       </main>
     </div>
     <TaskDialog />

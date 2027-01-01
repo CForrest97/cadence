@@ -7,8 +7,19 @@ import { listTasks } from '../server/tasks.js';
 
 const today = londonToday();
 const tasks = await listTasks(env.DB);
-const dueCount = tasks.filter(task => task.due_on <= today).length;
+const dueCount = tasks.filter((task) => task.due_on <= today).length;
 ---
-<Workspace heading="All tasks" description="Manage what repeats and when it comes back." today={today} dueCount={dueCount}>
-  <TaskList tasks={tasks} today={today} canComplete emptyMessage="Add a task to start building your routine." />
+
+<Workspace
+  heading="All tasks"
+  description="Manage what repeats and when it comes back."
+  today={today}
+  dueCount={dueCount}
+>
+  <TaskList
+    tasks={tasks}
+    today={today}
+    canComplete
+    emptyMessage="Add a task to start building your routine."
+  />
 </Workspace>

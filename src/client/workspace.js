@@ -19,7 +19,7 @@ function bindWorkspace() {
     notice.hidden = !message;
   }
 
-  document.addEventListener('click', event => {
+  document.addEventListener('click', (event) => {
     const button = event.target.closest('button');
     if (!button || pending) return;
 
@@ -38,18 +38,31 @@ function bindWorkspace() {
       const neighbor = row?.nextElementSibling ?? row?.previousElementSibling;
       const nextId = neighbor?.querySelector('[data-complete]')?.dataset.complete;
 
-      void runMutation(() => completeTask(id, Number(version)),
-        'Task completed. It’s scheduled for its next interval.', button, nextId);
+      void runMutation(
+        () => completeTask(id, Number(version)),
+        'Task completed. It’s scheduled for its next interval.',
+        button,
+        nextId,
+      );
     }
     if (button.dataset.deleteCompletion) {
-      if (!window.confirm('Delete this completion from History? The task’s schedule will stay the same.')) return;
+      if (
+        !window.confirm(
+          'Delete this completion from History? The task’s schedule will stay the same.',
+        )
+      )
+        return;
 
       const row = button.closest('.row');
       const neighbor = row.nextElementSibling ?? row.previousElementSibling;
       const nextId = neighbor?.querySelector('[data-delete-completion]')?.dataset.deleteCompletion;
 
-      void runMutation(() => deleteCompletion(button.dataset.deleteCompletion),
-        'Completion deleted.', button, nextId);
+      void runMutation(
+        () => deleteCompletion(button.dataset.deleteCompletion),
+        'Completion deleted.',
+        button,
+        nextId,
+      );
     }
   });
 
@@ -75,7 +88,11 @@ function bindWorkspace() {
       await refreshPage();
       showNotice(noticeText);
       if (dialogWasOpen) focusEditedTask(openerTaskId);
-      else focusNextAction(button.dataset.deleteCompletion ? 'data-delete-completion' : 'data-complete', nextId);
+      else
+        focusNextAction(
+          button.dataset.deleteCompletion ? 'data-delete-completion' : 'data-complete',
+          nextId,
+        );
     } catch (error) {
       if (taskDialog.isOpen()) taskDialog.showError(error.message);
       else showNotice(error.message);
@@ -92,12 +109,13 @@ async function refreshPage() {
   if (response?.status === 403 || response?.type === 'opaqueredirect') {
     throw new Error('Your session may have ended. Reload to sign in again.');
   }
-  if (!response?.ok) throw new Error('Your workspace could not be refreshed. Reload to see the latest tasks.');
+  if (!response?.ok)
+    throw new Error('Your workspace could not be refreshed. Reload to see the latest tasks.');
 
   const page = new DOMParser().parseFromString(await response.text(), 'text/html');
   const regions = ['content', 'today', 'nav-count'];
-  const replacements = regions.map(id => page.getElementById(id));
-  if (replacements.some(region => !region)) {
+  const replacements = regions.map((id) => page.getElementById(id));
+  if (replacements.some((region) => !region)) {
     throw new Error('Your workspace could not be refreshed. Reload to see the latest tasks.');
   }
   regions.forEach((id, index) => document.getElementById(id).replaceWith(replacements[index]));
@@ -105,8 +123,7 @@ async function refreshPage() {
 
 function focusNextAction(attribute, id) {
   const next = id && document.querySelector(`[${attribute}="${CSS.escape(id)}"]`);
-  (next || document.querySelector(`[${attribute}]`) ||
-    document.querySelector('#new-task')).focus();
+  (next || document.querySelector(`[${attribute}]`) || document.querySelector('#new-task')).focus();
 }
 
 function focusEditedTask(id) {
