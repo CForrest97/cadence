@@ -48,7 +48,7 @@ function bindWorkspace() {
     if (button.dataset.deleteCompletion) {
       if (
         !window.confirm(
-          'Delete this completion from History? The task’s schedule will stay the same.',
+          'Delete this completion from History? Deleting the latest completion also restores the task’s due date.',
         )
       )
         return;
